@@ -26,7 +26,7 @@ const Tasks = () => {
     <div className="animate-fade">
       <header className="welcome-section">
         <h1>All Tasks</h1>
-        <p>Manage and track every detail of your workflow.</p>
+        <p>Manage every task, highlight what matters, and improve your score with consistent completion.</p>
       </header>
 
       <div className="section-title">
