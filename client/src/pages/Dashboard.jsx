@@ -28,7 +28,10 @@ const Dashboard = () => {
     <>
       <header className="welcome-section animate-fade">
         <h1>Dashboard</h1>
-        <p>Welcome back! You have {tasks.filter(t => !t.completed).length} active tasks for today.</p>
+        <p>
+          Welcome back! You have {tasks.filter(t => !t.completed).length} active tasks today,
+          including {tasks.filter(t => !t.completed && t.isImportant).length} marked as important.
+        </p>
       </header>
 
       <ScoreWidget tasks={tasks} />

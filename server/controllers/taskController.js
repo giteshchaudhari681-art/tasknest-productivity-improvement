@@ -13,27 +13,20 @@ const getTasks = async (req, res) => {
 };
 
 const createTask = async (req, res) => {
-  const { title } = req.body;
+  const title = req.body.title?.trim();
+  const isImportant = Boolean(req.body.isImportant);
+
+  if (!title) {
+    return res.status(400).json({ error: 'Task title is required' });
+  }
+
   try {
     const task = await prisma.task.create({
-      data: { title }
+      data: {
+        title,
+        isImportant
+      }
     });
-    
-    // TODO: Client mentioned "important tasks" but this was never implemented.
-    // We should probably track if a task is "important" here.
-
-    
-    // BROKEN LOGIC: Inconsistently update score on task creation
-    // This part updates the database record directly
-    const currentScore = await prisma.score.findFirst();
-    if (currentScore) {
-      await prisma.score.update({
-        where: { id: currentScore.id },
-        data: { value: currentScore.value + 5 }
-      });
-    } else {
-      await prisma.score.create({ data: { value: 5 } });
-    }
 
     res.status(201).json(task);
   } catch (error) {
@@ -43,27 +36,33 @@ const createTask = async (req, res) => {
 
 const updateTask = async (req, res) => {
   const { id } = req.params;
-  const { completed } = req.body;
+  const { completed, isImportant } = req.body;
+  const taskId = parseInt(id, 10);
+
+  if (Number.isNaN(taskId)) {
+    return res.status(400).json({ error: 'Invalid task id' });
+  }
+
+  const data = {};
+
+  if (typeof completed === 'boolean') {
+    data.completed = completed;
+    data.completedAt = completed ? new Date() : null;
+  }
+
+  if (typeof isImportant === 'boolean') {
+    data.isImportant = isImportant;
+  }
+
+  if (Object.keys(data).length === 0) {
+    return res.status(400).json({ error: 'No valid task fields provided' });
+  }
+
   try {
     const task = await prisma.task.update({
-      where: { id: parseInt(id) },
-      data: { completed }
+      where: { id: taskId },
+      data
     });
-
-    // NOTE: productivity score should probably consider task importance.
-    // If a task is "important", it should yield more points.
-
-
-    // BROKEN LOGIC: Completing a task increases score again
-    if (completed) {
-      const currentScore = await prisma.score.findFirst();
-      if (currentScore) {
-        await prisma.score.update({
-          where: { id: currentScore.id },
-          data: { value: currentScore.value + 10 }
-        });
-      }
-    }
 
     res.json(task);
   } catch (error) {
@@ -73,11 +72,16 @@ const updateTask = async (req, res) => {
 
 const deleteTask = async (req, res) => {
   const { id } = req.params;
+  const taskId = parseInt(id, 10);
+
+  if (Number.isNaN(taskId)) {
+    return res.status(400).json({ error: 'Invalid task id' });
+  }
+
   try {
     await prisma.task.delete({
-      where: { id: parseInt(id) }
+      where: { id: taskId }
     });
-    // BROKEN LOGIC: Deleting a task does not reduce the score.
     res.status(204).send();
   } catch (error) {
     res.status(500).json({ error: 'Failed to delete task' });

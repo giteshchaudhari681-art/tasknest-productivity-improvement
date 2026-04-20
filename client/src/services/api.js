@@ -5,20 +5,20 @@ export const fetchTasks = async () => {
   return response.json();
 };
 
-export const createTask = async (title) => {
+export const createTask = async (title, isImportant = false) => {
   const response = await fetch(`${API_URL}/tasks`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title })
+    body: JSON.stringify({ title, isImportant })
   });
   return response.json();
 };
 
-export const updateTaskStatus = async (id, completed) => {
+export const updateTask = async (id, updates) => {
   const response = await fetch(`${API_URL}/tasks/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ completed })
+    body: JSON.stringify(updates)
   });
   return response.json();
 };
